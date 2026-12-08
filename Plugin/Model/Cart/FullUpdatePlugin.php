@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright © Klarna Bank AB (publ)
+ * Copyright © Kustom AB
  *
  * For the full copyright and license information, please view the NOTICE
  * and LICENSE files that were distributed with this source code.
@@ -16,6 +16,7 @@ use Magento\Framework\DataObject;
 use Magento\Quote\Api\Data\CartInterface;
 use Klarna\Kss\Model\Assignment\ShippingAddress;
 use Klarna\Base\Exception as KlarnaException;
+use Klarna\Kss\Model\Carrier;
 use Klarna\Kss\Model\Checkout\Update;
 use Klarna\Kss\Model\Factory;
 
@@ -134,11 +135,44 @@ class FullUpdatePlugin
                 $this->factory->create($klarnaId),
                 $quote->getStore()
             );
+        } elseif ($this->isEchoedGatewayOption($klarnaRequest)) {
+            return $result;
         } elseif ($this->kcoSession->hasActiveKlarnaShippingGatewayInformation()) {
             $this->update->disableKss($this->factory->create($klarnaId));
             $this->kcoSession->getKssValidator()->clearKssFlag();
         }
 
         return $result;
+    }
+
+    /**
+     * Returns true when the selected shipping option is the gateway option we sent ourselves
+     *
+     * With an active KSS row, the order update sends our own copy of the KSS choice in shipping_options (id = stored
+     * shipping method id, name = gateway key, no shipping_method). If the customer pays without touching shipping,
+     * Kustom sends exactly that option back, so it must not be treated as a non-KSS selection (KUSTOM-125).
+     *
+     * @param DataObject $klarnaRequest
+     * @return bool
+     */
+    private function isEchoedGatewayOption(DataObject $klarnaRequest): bool
+    {
+        $selected = $klarnaRequest->getData('selected_shipping_option');
+        if (!is_array($selected) || isset($selected['shipping_method'])) {
+            return false;
+        }
+
+        if (!$this->kcoSession->hasActiveKlarnaShippingGatewayInformation()) {
+            return false;
+        }
+
+        if (($selected['name'] ?? null) === Carrier::GATEWAY_KEY) {
+            return true;
+        }
+
+        $gateway = $this->kcoSession->getKlarnaShippingGateway();
+        return $gateway !== null
+            && isset($selected['id'])
+            && (string) $selected['id'] === (string) $gateway->getShippingMethodId();
     }
 }

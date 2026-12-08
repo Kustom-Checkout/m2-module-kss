@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.2.3 / 2026-12-04
+
+### Breaking changes
+* None
+
+### Features / changes
+* None
+
+### Fixes
+* KUSTOM-125: Fixed checkout being rejected with a shipping method mismatch when a customer returns from the cart and pays with their earlier Kustom Shipping choice
+
 ## 3.2.2 / 2026-10-12
 
 ### Breaking changes
