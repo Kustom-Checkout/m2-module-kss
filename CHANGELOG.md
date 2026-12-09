@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.2.3 / 2026-12-04
+## 3.2.3 / 2026-12-09
 
 ### Breaking changes
 * None
