@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.2.3 / 2026-12-09
+
+### Breaking changes
+* None
+
+### Features / changes
+* None
+
+### Fixes
+* KUSTOM-125: Fixed the shipping method mismatch error when a customer returns from the cart and pays.
+
 ## 3.2.2 / 2026-10-12
 
 ### Breaking changes
